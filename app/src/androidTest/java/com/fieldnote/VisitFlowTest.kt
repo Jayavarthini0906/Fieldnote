@@ -39,11 +39,23 @@ class VisitFlowTest {
         ui.waitUntil(5000) { ui.onAllNodes(isOff()).fetchSemanticsNodes().isNotEmpty() }
         ui.onAllNodesWithText("Retry now").onLast().performClick()
         ui.waitUntil(60000) {
-            ui.onAllNodes(hasText("✓ Synced") and hasAnySibling(hasAnyDescendant(hasText(shop))))
-                .fetchSemanticsNodes().isNotEmpty() ||
-                ui.onAllNodes(hasText("✓ Synced") and hasAnySibling(hasText(shop)))
-                    .fetchSemanticsNodes().isNotEmpty()
+            ui.onAllNodes(hasText(shop) and hasText("Synced")).fetchSemanticsNodes().isNotEmpty()
         }
         ui.onNodeWithText(shop).assertExists()
+    }
+
+    @Test fun invalidFormAndAccidentalBackKeepTheDraft() {
+        ui.onNodeWithText("Log a visit").performClick()
+        ui.onNodeWithText("Save visit").performClick()
+        ui.onNodeWithText("Enter a shop name.").assertExists()
+        ui.onNodeWithText("Choose an outcome.").assertExists()
+        ui.onAllNodes(hasSetTextAction())[0].performTextInput("Hill Road")
+        ui.onNodeWithText("Enter a shop name.").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("Keep editing").performClick()
+        ui.onNodeWithText("Hill Road").assertExists()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("Discard").performClick()
+        waitFor("Fieldnote")
     }
 }

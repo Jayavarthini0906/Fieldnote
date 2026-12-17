@@ -16,6 +16,8 @@ In Windows PowerShell use `.\gradlew.bat installDebug` instead. Open **Fieldnote
 
 Open the settings gear and pick Indigo, Clay or Pine. The choice is saved on the device. Fraunces and DM Sans are bundled with their [SIL Open Font Licenses](app/src/main/assets/licenses), so typography works offline.
 
+The list can show **All**, **To sync** or **Synced** visits. To sync includes pending, uploading and failed visits. At larger text sizes, the tabs become a menu and outcome choices stack vertically. The form asks before discarding a draft. Dates and times follow the device locale and clock preference. The interface is in English.
+
 ## Try the failure cases
 
 1. Enable airplane mode and turn off Wi-Fi. Log two visits. Both should appear as Pending. Close and reopen Fieldnote. The visits should still be there.
@@ -37,7 +39,7 @@ Choose **Add shop photo** in the form to launch the system camera. ShopPhoto.kt 
 
 The six JVM tests cover success, failure followed by retry, interrupted Syncing recovery, cancellation after acceptance, skipping synced visits and a second upload while the first is suspended. They exercise the engine with in-memory fakes, not Android scheduling.
 
-Use a clean, unlocked, online test device for the Compose test. It changes the demo setting, creates a Demo Market visit, recreates the activity, verifies failure, then retries through WorkManager. Use a disposable emulator for connected tests because test tooling can uninstall the app.
+Use a clean, unlocked, online test device for the Compose tests. LargeTextTest checks filters and outcome selection at 320 dp and 160% text scaling inside the test. VisitFlowTest checks inline validation and draft protection. Its retry scenario changes the demo setting, creates a Demo Market visit, recreates the activity, verifies failure, then retries through WorkManager. Use a disposable emulator for connected tests because test tooling can uninstall the app.
 
 ## How a visit travels through the code
 

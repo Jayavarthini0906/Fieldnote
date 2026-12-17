@@ -3,6 +3,9 @@ package com.fieldnote
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -38,7 +41,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
+internal fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
     val draft by vm.draft.collectAsStateWithLifecycle()
     val failure by vm.failure.collectAsStateWithLifecycle()
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -49,7 +52,25 @@ private fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
             vm.notified()
         }
     }
-    BackHandler(draft != null) { vm.close() }
+    val focus = LocalFocusManager.current
+    var confirmDiscard by rememberSaveable(draft) { mutableStateOf(false) }
+    fun leaveForm() {
+        if (vm.saving) return
+        focus.clearFocus()
+        if (vm.hasChanges()) confirmDiscard = true else vm.close()
+    }
+    BackHandler(draft != null) { leaveForm() }
+    if (confirmDiscard && draft != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text("Discard this visit?", style = MaterialTheme.typography.headlineSmall) },
+            text = { Text("This visit has not been saved. You can go back and finish it.") },
+            confirmButton = { TextButton({ confirmDiscard = false }) { Text("Keep editing") } },
+            dismissButton = {
+                TextButton({ confirmDiscard = false; vm.close() }) { Text("Discard", color = Rust) }
+            }
+        )
+    }
     Scaffold(
         modifier = Modifier.imePadding(),
         snackbarHost = { SnackbarHost(host) },
@@ -60,7 +81,10 @@ private fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
                     Text(it, Modifier.padding(horizontal = 20.dp).padding(top = 8.dp), color = Rust, style = MaterialTheme.typography.bodyMedium)
                 }
                 Button(
-                    onClick = { if (draft == null) vm.open() else vm.save() },
+                    onClick = {
+                        focus.clearFocus()
+                        if (draft == null) vm.open() else vm.save()
+                    },
                     enabled = !vm.saving, shape = Corners,
                     modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 14.dp).heightIn(min = 54.dp)
@@ -75,7 +99,7 @@ private fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
         Box(Modifier.padding(inset).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.widthIn(max = 600.dp).fillMaxSize().padding(horizontal = 20.dp)) {
                 if (draft == null) VisitsScreen(vm, failure) { settings = true }
-                else LogVisitScreen(vm)
+                else LogVisitScreen(vm, ::leaveForm)
             }
         }
     }
@@ -104,9 +128,10 @@ private fun Fieldnote(vm: VisitsViewModel, palette: Palette) {
             }
             HorizontalDivider(color = Rule)
             Text("Sync settings", style = MaterialTheme.typography.headlineSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().toggleable(failure, role = Role.Switch, onValueChange = vm::simulate)
+                .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Simulate server failure", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                Switch(checked = failure, onCheckedChange = vm::simulate)
+                Switch(checked = failure, onCheckedChange = null)
             }
             Text("The demo server will reject uploads. Your visits stay on this phone.",
                 style = MaterialTheme.typography.bodyMedium, color = Muted)

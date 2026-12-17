@@ -42,6 +42,8 @@ class VisitsViewModel(app: Application, private val state: SavedStateHandle) : A
     val photo = state.getStateFlow<String?>("photo", null)
     fun attach(file: String?) { if (!saving) state["photo"] = file }
     val outcome = state.getStateFlow<Outcome?>("outcome", null)
+    var invalidAttempts by mutableIntStateOf(0)
+        private set
     var saving by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
@@ -55,6 +57,8 @@ class VisitsViewModel(app: Application, private val state: SavedStateHandle) : A
     fun choose(value: Outcome) { if (!saving) state["outcome"] = value }
 
     fun open() {
+        if (draft.value != null) return
+        invalidAttempts = 0
         attach(null)
         name("")
         note("")
@@ -62,6 +66,9 @@ class VisitsViewModel(app: Application, private val state: SavedStateHandle) : A
         error = null
         state["draft"] = UUID.randomUUID().toString()
     }
+
+    fun hasChanges() = name.value.isNotBlank() || note.value.isNotBlank() ||
+        outcome.value != null || photo.value != null
 
     fun close() { if (!saving) state["draft"] = null }
 
@@ -71,9 +78,10 @@ class VisitsViewModel(app: Application, private val state: SavedStateHandle) : A
         val shop = name.value.trim()
         val result = outcome.value
         if (shop.isEmpty() || result == null) {
-            error = if (shop.isEmpty()) "Enter a shop name." else "Choose an outcome."
+            invalidAttempts++
             return
         }
+        invalidAttempts = 0
         saving = true
         error = null
         viewModelScope.launch {

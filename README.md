@@ -2,6 +2,12 @@
 
 Fieldnote is a two-screen Android shop visit log. Save a shop name and outcome on the phone, optionally add a note and shop-front photo, then follow each upload from today's list. The demo endpoint runs locally. It sends no shop data over the internet.
 
+## Screen recording
+
+[Watch the Fieldnote demo (46 seconds, MP4)](docs/fieldnote-demo.mp4)
+
+The recording uses sample visits on an Android phone. Banyan Stores syncs on the first attempt. For Lily Corner, I simulate a server failure, find the saved visit under **To sync**, then retry and confirm that both visits are synced.
+
 ## Run
 
 Use JDK 17 or 18, Android SDK Platform 35, Build Tools 34.0.0 and an API 26+ emulator or USB-debugging device. Set ANDROID_HOME or configure sdk.dir in local.properties. The first build needs internet access to fetch Gradle and dependencies.

@@ -19,6 +19,12 @@ class VisitsViewModel(app: Application, private val state: SavedStateHandle) : A
     private val repository = container.repository
     private val sharing = SharingStarted.WhileSubscribed(5000)
     val failure = container.preferences.failure.stateIn(viewModelScope, sharing, false)
+    val palette = container.preferences.palette.stateIn(viewModelScope, sharing, "Indigo")
+
+    fun usePalette(name: String) {
+        action { container.preferences.setPalette(name) }
+    }
+
     val online = connectivity(app).stateIn(viewModelScope, sharing, false)
     val journal = flow {
         while (true) {

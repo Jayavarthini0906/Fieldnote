@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -46,7 +48,8 @@ fun PhotoField(current: String?, enabled: Boolean, attach: (String?) -> Unit) {
     }
     current?.let { ShopPhoto(it) }
     Row {
-        OutlinedButton(enabled = enabled, onClick = {
+        OutlinedButton(enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+            shape = Corners, border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary), onClick = {
             error = false
             val name = "${UUID.randomUUID()}.jpg"
             val file = photoFile(context, name)
@@ -58,7 +61,11 @@ fun PhotoField(current: String?, enabled: Boolean, attach: (String?) -> Unit) {
                 pending = null
                 error = true
             }
-        }) { Text(if (current == null) "Add shop photo" else "Retake photo") }
+        }) {
+            Icon(painterResource(R.drawable.camera), null, Modifier.size(21.dp))
+            Spacer(Modifier.width(9.dp))
+            Text(if (current == null) "Add shop photo" else "Retake photo")
+        }
         if (current != null) TextButton({ attach(null) }, enabled = enabled) { Text("Remove") }
     }
     if (error) Text("Couldn’t capture a photo. You can still save the visit.", color = Rust)

@@ -12,6 +12,10 @@ Use JDK 17 or 18, Android SDK Platform 35, Build Tools 34.0.0 and an API 26+ emu
 
 In Windows PowerShell use `.\gradlew.bat installDebug` instead. Open **Fieldnote** from the app drawer after installation.
 
+## Appearance
+
+Open the settings gear and pick Indigo, Clay or Pine. The choice is saved on the device. Fraunces and DM Sans are bundled with their [SIL Open Font Licenses](app/src/main/assets/licenses), so typography works offline.
+
 ## Try the failure cases
 
 1. Enable airplane mode and turn off Wi-Fi. Log two visits. Both should appear as Pending. Close and reopen Fieldnote. The visits should still be there.
